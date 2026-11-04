@@ -1,0 +1,69 @@
+#!/bin/bash
+
+# Name:     date_format
+# Author:   David Vogel <david@davidvogel.xyz>
+# Date:     2026 Nov 1 (Sun)
+# License:  GPL v3.0
+# Desc:     `date_format` prints preferred "date format codes"
+
+ARR_FORMAT=(
+    "%Y"    # year          = %Y    = 2026
+    "%b"    # month         = %b    = Nov
+    "%d"    # day           = %d    = 01
+    "%_d"   # day           = %_d   =  1
+    "%-d"   # day           = %-d   = 1
+    "%a"    # day of week   = %a    = Sun
+    "%T"    # time          = %T    = 19:17:36
+    "%z"    # timezone      = %z    = -0700
+    "%Z"    # timezone      = %Z    = MST
+    "%s"    # epoch time    = %s    = 1793585856
+)
+
+print_formatting() {
+    # set `STR_DATE` as `arg[0]`, or "today"
+    local STR_DATE="${1:-today}"
+
+    # convert `STR_DATE` to "epoch seconds"
+    local STR_DATE_EPOCH="$(date +"%s" -d "$STR_DATE")"
+
+    # convert `ARR_FORMAT` to comma-separated string
+    local STR_FORMAT="$(printf "%s," "${ARR_FORMAT[@]}")"
+
+    # remove final comma from `STR_FORMAT`
+    STR_FORMAT="${STR_FORMAT%%,}"
+
+    # convert `STR_DATE_EPOCH` to `ARR_DATE`, formatted by `STR_FORMAT`
+    readarray \
+        -d "," \
+        -t \
+        ARR_DATE < <(printf "%($STR_FORMAT)T" "$STR_DATE_EPOCH")
+
+    # intro message
+    echo -e "The following is a formatting breakdown for \"$STR_DATE\":\n"
+
+    # print table headers
+    printf "%-8s|%-11s\n" " FORMAT" "   VALUE"
+
+    # print header separator
+    echo "--------|-----------"
+
+    # print table
+    for ((i=0; i<"${#ARR_FORMAT[@]}"; i++)); do
+        printf " %-7s| %-7(${ARR_DATE[$i]})T\n" "${ARR_FORMAT[$i]}"
+    done
+}
+
+main() {
+    print_formatting "$@"
+
+    cat << EOF
+
+Additional (helpful) information:
+- to change timezone, run \`TZ="\$TIMEZONE" date_format\`
+- pass an argument to convert date information (example: \`date_format "tomorrow"\`)
+- to convert from "epoch time", prefix argument with \`@\` (example: \`date_format\` "@1793585856")
+- to utilize this formatting, run \`date +"\$FORMATTED_STRING"\`
+EOF
+}
+
+main "$@"

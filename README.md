@@ -18,6 +18,7 @@ Table of contents
     - [bridged_networking](#bridged_networking)
     - [chmod_keys](#chmod_keys)
     - [daily-note](#daily-note)
+    - [date_format](#date_format)
     - [dev-tmux](#dev-tmux)
     - [dotfile-deploy](#dotfile-deploy)
     - [git_compare_dates](#git_compare_dates)
@@ -76,6 +77,14 @@ Date created: 2025 Jun 29, Sun
 The purpose of this script was primarily to standardize the note file template, but also to expedite the creation process.
 
 A useful feature of this script is the ability to provide a "relative date" as an argument (ex. `daily-note "tomorrow"`), which correctly creates a new note file for whatever date is provided.
+
+### date_format
+
+Date created: 2026 Nov 1, Sun
+
+`date_format` was written to provide a reference for "preferred `date` format codes".
+
+In addition, the script can also be run to print `date` information. When provided an argument, the script runs `date -d $ARG` to convert the provided date. Also, the script references the `TZ` timezone environment variable, allowing the script to convert date information to a different timezone.
 
 ### dev-tmux
 
