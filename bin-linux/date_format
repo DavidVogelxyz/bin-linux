@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # Name:     date_format
 # Author:   David Vogel <david@davidvogel.xyz>
