@@ -24,6 +24,7 @@ Table of contents
     - [git_compare_dates](#git_compare_dates)
     - [git_package_manager](#git_package_manager)
     - [gpg_encrypt_file](#gpg_encrypt_file)
+    - [gpg_key_gen](#gpg_key_gen)
     - [openssl-password-hash](#openssl-password-hash)
     - [show-ssh-agent](#show-ssh-agent)
 
@@ -131,6 +132,14 @@ Date created: 2026 Jan 9, Fri
 `gpg_encrypt_file` was written in order simplify the process of encrypting a file with GPG.
 
 The purpose of this script to make encrypting a file using GPG more user-friendly. `gpg_encrypt_file` leverages `fzf`, a fuzzy finder, to simplify selecting both the GPG recipient and the file to encrypt.
+
+### gpg_key_gen
+
+Date created: 2026 Dec 19 (Sat)
+
+`gpg_key_gen` was written in order to simplify and standardize the "GPG key generation" process.
+
+The purpose of this script to make creating a new GPG key more user-friendly. `gpg_key_gen` leverages `fzf`, a fuzzy finder, to simplify the selection of the encryption algorithm.
 
 ### openssl-password-hash
 

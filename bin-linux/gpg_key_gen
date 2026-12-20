@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+
+# Name:     gpg_key_gen
+# Author:   David Vogel <david@davidvogel.xyz>
+# Date:     2026 Dec 19 (Sat)
+# License:  GPL v3.0
+# Desc:     `gpg_key_gen` simplifies GPG key generation.
+
+# Runs `gpg` using the temporary directory
+gpg_temp() {
+    GNUPGHOME=$GNUPGTMP gpg --no-default-keyring --keyring temp_keyring.gpg -q "$@"
+}
+
+ask_user_input() {
+    stty sane
+
+    echo -e "\nWhat name should be used?"
+    read -p "> " GPG_NAME
+
+    echo -e "\nWhat e-mail should be used?"
+    read -p "> " GPG_EMAIL
+
+    OPTIONS_ALGO=(
+        "nistp384"
+        "nistp521"
+    )
+
+    echo -e "\nWhat algo should be used?"
+    GPG_ALGO=$(printf "%s\n" "${OPTIONS_ALGO[@]}" | fzf)
+}
+
+generate_keys() {
+    # Create new "certify-only" primary key
+    echo -e "\n[INFO]: In $SLEEP_TIME seconds, requesting passphrase to create \"certify\" key...\n"
+    sleep "$SLEEP_TIME"
+    GPG_KEY_FP="$(gpg_temp --quick-generate-key "$GPG_NAME <${GPG_EMAIL}>" "$GPG_ALGO" cert none | grep -E "^      ")"
+    GPG_KEY_FP="${GPG_KEY_FP##      }"
+
+    # Add the "signing, encryption, and authentication" subkeys
+    for GPG_USAGE in sign encr auth; do
+        echo -e "\n[INFO]: In $SLEEP_TIME seconds, requesting passphrase to create \"$GPG_USAGE\" key...\n"
+        sleep "$SLEEP_TIME"
+        gpg_temp --quick-add-key "$GPG_KEY_FP" "$GPG_ALGO" "$GPG_USAGE" none
+    done
+}
+
+create_backup() {
+    local DIR_BACKUP="${GNUPGTMP}/tmp_storage"
+
+    echo -e "\n[INFO]: Backing up keys to \"${DIR_BACKUP}\"..."
+
+    mkdir -p "$DIR_BACKUP"
+    gpg_temp --armor --output "${DIR_BACKUP}/${GPG_EMAIL}_pub.asc" --export "$GPG_KEY_FP"
+    gpg_temp --armor --output "${DIR_BACKUP}/${GPG_EMAIL}_sec.asc" --export-secret-keys "$GPG_KEY_FP"
+    mv "${GNUPGTMP}/openpgp-revocs.d/${GPG_KEY_FP}.rev" "${DIR_BACKUP}/${GPG_EMAIL}_rev.asc"
+
+    echo -e "[INFO]: The following key can be found at \"${DIR_BACKUP}\":\n"
+    gpg_temp --list-secret-keys --keyid-format short
+}
+
+debug() {
+    cat << EOF
+
+#####################################################################
+# DEBUG SECTION
+#####################################################################
+
+DEBUG - GPG_PREFIX:
+$(declare -f gpg_temp)
+
+DEBUG - VARIABLES:
+GNUPGTMP = $GNUPGTMP
+GPG_NAME = $GPG_NAME
+GPG_EMAIL = $GPG_EMAIL
+GPG_ALGO = $GPG_ALGO
+
+DEBUG - KEY INFORMATION:
+$(gpg_temp --list-secret-keys --keyid-format short)
+EOF
+}
+
+main() {
+    # Set temporary variables
+    local GPG_NAME="Default Name"
+    local GPG_EMAIL="defaultname@gmail.com"
+    local GPG_ALGO="nistp521"
+    local GNUPGTMP="/tmp/$(date +"%Y-%m-%d_%H-%M")_gpg_tempdir"
+    local SLEEP_TIME="1.5"
+
+    # Exit if `fzf` is not installed
+    if ! [[ "$(command -v "fzf")" ]]; then
+        echo "[ERROR]: \"fzf\" is not installed. Exiting now..."
+        exit 1
+    fi
+
+    # Exit if `$GNUPGTMP` already exists
+    if [[ -e "$GNUPGTMP" ]]; then
+        echo "[ERROR]: \"$GNUPGTMP\" already exists. Exiting now..."
+        exit 1
+    fi
+
+    # Create a temporary "keybox" and "trustdb"
+    mkdir -p "$GNUPGTMP"
+    chmod 700 "$GNUPGTMP"
+    gpg_temp --fingerprint
+
+    # Ask the user some questions
+    ask_user_input
+
+    # Generate the key (and subkeys)
+    generate_keys
+
+    # Create bundle
+    create_backup
+}
+
+main
