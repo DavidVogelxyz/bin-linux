@@ -148,3 +148,11 @@ Date created: 2025 Jul 13, Sun
 `openssl-password-hash` was written in order to simplify the process of creating the password hash that would be included in the `/etc/shadow` file.
 
 The purpose of this script is to facilitate password hashing for the purposes of updating password via an Ansible playbook.
+
+### ssh_key_gen
+
+Date created: 2026 Dec 20 (Sun)
+
+`ssh_key_gen` was written in order to simplify and standardize the "SSH key generation" process.
+
+The purpose of this script to make creating a new SSH key more user-friendly. `ssh_key_gen` leverages `fzf`, a fuzzy finder, to simplify the selection of the encryption algorithm.

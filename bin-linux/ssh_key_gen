@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+
+# Name:     ssh_key_gen
+# Author:   David Vogel <david@davidvogel.xyz>
+# Date:     2026 Dec 20 (Sun)
+# License:  GPL v3.0
+# Desc:     `ssh_key_gen` simplifies SSH key generation.
+
+ask_user_input() {
+    stty sane
+
+    echo -e "\nWhat file name should be used? (example: \"my_key\")"
+    read -p "> " SSH_FILE_NAME
+
+    echo -e "\nWhat comment should be used? (example: \"my_key_work\")"
+    read -p "> " SSH_COMMENT
+
+    OPTIONS_ALGO=(
+        "ed25519"
+        "mldsa44-ed25519"
+    )
+
+    echo -e "\nWhat algo should be used?"
+    SSH_ALGO=$(printf "%s\n" "${OPTIONS_ALGO[@]}" | fzf)
+}
+
+main() {
+    local SSH_ALGO="mldsa44-ed25519"
+    local SSH_COMMENT="comment_test"
+    local SSH_FILE_NAME="test"
+    local SSH_DIR_TMP="/tmp/$(date +"%Y-%m-%d")_ssh_tempdir"
+    local SLEEP_TIME="1.5"
+
+    # Exit if `fzf` is not installed
+    if ! [[ "$(command -v "fzf")" ]]; then
+        echo "[ERROR]: \"fzf\" is not installed. Exiting now..."
+        exit 1
+    fi
+
+    # Create a temporary directory
+    mkdir -p "$SSH_DIR_TMP"
+    chmod 700 "$SSH_DIR_TMP"
+
+    # Ask the user some questions
+    ask_user_input
+
+    # Generate the SSH key
+    echo -e "\n[INFO]: In $SLEEP_TIME seconds, requesting passphrase to create SSH key...\n"
+    sleep "$SLEEP_TIME"
+    ssh-keygen -t $SSH_ALGO -C "$SSH_COMMENT" -f "${SSH_DIR_TMP}/${SSH_FILE_NAME}"
+    echo -e "\n[INFO]: The keys can be found within \"${SSH_DIR_TMP}\"!\n"
+}
+
+main
